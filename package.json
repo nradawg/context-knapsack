@@ -1,0 +1,22 @@
+{
+  "name": "context-knapsack",
+  "version": "0.1.0",
+  "description": "Pack retrieved snippets under a token budget for coverage instead of score, with the greedy guard everyone omits and a lazy bound that survives costs which change as the pack fills.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": { "build": "tsc", "prepack": "npm run build", "test": "vitest run" },
+  "keywords": ["llm", "rag", "context", "tokens", "submodular", "knapsack", "retrieval", "coverage"],
+  "author": "Nick Raddon",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/nradawg/context-knapsack.git" },
+  "engines": { "node": ">=18" },
+  "devDependencies": { "@types/node": "^26.1.2", "typescript": "^5.5.0", "vitest": "^2.0.0" }
+}
