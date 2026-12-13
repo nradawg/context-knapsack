@@ -53,3 +53,6 @@ export type {
 
 export { KnapsackError } from './model.js';
 export type { CostModel, ErrorCode, PackOptions, SharedRegion, Snippet } from './model.js';
+
+export { fromRetrieved, parseJsonl } from './adapt.js';
+export type { AdaptOptions, AdaptedSnippet } from './adapt.js';
