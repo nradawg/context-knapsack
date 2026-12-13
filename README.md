@@ -36,6 +36,44 @@ const snippets = [
 
 There is no tokenizer in here and no default for `budget`. Both are yours.
 
+## Feeding it what your retriever returns
+
+`fromRetrieved` maps common retrieval shapes to snippets, so you do not have to
+write that mapping by hand:
+
+```ts
+import { fromRetrieved, pack, parseJsonl } from 'context-knapsack';
+
+const snippets = fromRetrieved(results, {
+  countTokens: (text) => myTokenizer.encode(text).length,   // required
+  concepts: 'tags',                 // a metadata field, or (text, metadata, source) => string[]
+});
+
+const result = pack(snippets, { budget: 4_000 });
+const context = result.ids.map((id) => snippets.find((s) => s.id === id)!.text);
+```
+
+It accepts, mixed freely in one array:
+
+- plain objects with `text`, `content`, `pageContent`, or `page_content`, and
+  optional `id`, `score`, `docId`, `metadata`
+- LangChain documents, and `[document, score]` pairs
+- LlamaIndex `NodeWithScore` (`{ node: { id_, text, metadata }, score }`)
+- OpenAI file search results (`{ file_id, filename, score, text }`, or with a
+  `content` array of text parts)
+- Anthropic `search_result` and `document` content blocks
+- Anthropic `tool_result` blocks, which are opened up: each nested search
+  result becomes a snippet, and a plain text result becomes one snippet
+
+`docId` comes from `docId`, `ref_doc_id`, `file_id`, a search result's `source`,
+or `metadata.source` / `metadata.file_name`. A missing id is generated as
+`<docId>#<n>` from the position in the input. Each returned snippet keeps its
+`text`. `parseJsonl` reads a JSONL export into an array you can pass straight in.
+
+It does not guess. `countTokens` and `concepts` are required, a shape with no
+text it can find is an `INVALID_INPUT` error, and it never declares `shares`:
+overlap between chunks is still yours to declare.
+
 ## Taking the top k packs the same fact five times
 
 Retrieval ranks by similarity, and near duplicates score near identically. Take
@@ -231,7 +269,7 @@ order is selection order, or input order with `order: 'input'`.
 
 ```bash
 npm install
-npm test   # 91 tests: the guard, costs that fall mid search, validation, brute force comparison
+npm test   # 104 tests: the guard, costs that fall mid search, validation, brute force comparison, adapters
 ```
 
 The suite includes an independent reimplementation of the cost model, a brute
